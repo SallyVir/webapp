@@ -8,7 +8,6 @@ import {setCategories, setCurrentCategory} from "./store/slices/categorySlice.ts
 import AppRoutes from "./routes/AppRoutes.tsx";
 import {articleService} from "./services/articleService.ts";
 import {setArticles} from "./store/slices/articleSlice.ts";
-
 export default function App() {
     const dispatch = useAppDispatch();
     const [isLoading, setIsLoading] = useState(true);

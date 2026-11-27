@@ -1,12 +1,4 @@
-const CATEGORIES = [
-    { id: '', name: 'Tất cả chuyên mục' },
-    { id: '1', name: 'Thời sự' },
-    { id: '2', name: 'Kinh tế' },
-    { id: '3', name: 'Thế giới' },
-    { id: '4', name: 'Giải trí' },
-    { id: '5', name: 'Thể thao' },
-    { id: '6', name: 'Giáo dục' }
-];
+import type { Category } from '../../../types/category';
 
 const TIME_RANGES = [
     { id: 'all', name: 'Tất cả thời gian' },
@@ -15,25 +7,35 @@ const TIME_RANGES = [
     { id: 'month', name: '30 ngày qua' }
 ];
 
-export default function SearchFilterSidebar({
-                                                selectedCategory,
-                                                onSelectCategory,
-                                                selectedTime,
-                                                onSelectTime
-                                            }: {
+interface SearchFilterSidebarProps {
+    categories: Category[];
     selectedCategory: string;
     onSelectCategory: (id: string) => void;
     selectedTime: string;
     onSelectTime: (id: string) => void;
-}) {
+}
+
+export default function SearchFilterSidebar({
+                                                categories,
+                                                selectedCategory,
+                                                onSelectCategory,
+                                                selectedTime,
+                                                onSelectTime
+                                            }: SearchFilterSidebarProps) {
+    // Chỉ hiển thị chuyên mục cha; khi chọn cha, trang tìm kiếm tự gộp cả chuyên mục con
+    const parentCategories = categories.filter((c) => !c.parent_id);
+
+    const categoryOptions = [
+        { id: '', name: 'Tất cả chuyên mục' },
+        ...parentCategories.map((c) => ({ id: String(c.id), name: c.categoryName }))
+    ];
+
     return (
         <div className="bg-light border rounded-1 p-3">
-            <h6 className="fw-bold text-uppercase text-dark border-bottom pb-2 mb-3">
-                Chuyên mục
-            </h6>
+            <h6 className="fw-bold text-uppercase text-dark border-bottom pb-2 mb-3">Chuyên mục</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 mb-4">
-                {CATEGORIES.map((cat) => (
-                    <li key={cat.id}>
+                {categoryOptions.map((cat) => (
+                    <li key={cat.id || 'all'}>
                         <button
                             type="button"
                             onClick={() => onSelectCategory(cat.id)}
@@ -48,9 +50,7 @@ export default function SearchFilterSidebar({
                 ))}
             </ul>
 
-            <h6 className="fw-bold text-uppercase text-dark border-bottom pb-2 mb-3">
-                Thời gian
-            </h6>
+            <h6 className="fw-bold text-uppercase text-dark border-bottom pb-2 mb-3">Thời gian</h6>
             <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
                 {TIME_RANGES.map((t) => (
                     <li key={t.id}>

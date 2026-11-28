@@ -31,6 +31,15 @@ export default function Header() {
 
     };
 
+    const handleUserClick = () => {
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            navigate('/account');
+        } else {
+            navigate('/login');
+        }
+    };
+
     return (
         <header className="header">
             <div className="header-top">
@@ -40,7 +49,7 @@ export default function Header() {
 
                 <div className="header-actions">
                     <button className="search-button" onClick={() => navigate('/search')}>Tìm kiếm</button>
-                    <button className="user-button" onClick={() => navigate('/account')}>Avatar</button>
+                    <button className="user-button" onClick={handleUserClick}>Avatar</button>
                 </div>
             </div>
 

@@ -9,7 +9,7 @@ import ProfileInfoSection from './components/ProfileInfoSection';
 // Dữ liệu tạm để hiển thị khi chưa có dữ liệu user trong localStorage
 const DEMO_USER: User = {
     id: '98023',
-    name: 'Thanh Trần Ân Thanh',
+    name: 'Trần A',
     avatar: null,
     re_login_code: null,
     session_expires_at: null

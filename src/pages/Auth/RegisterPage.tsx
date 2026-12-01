@@ -1,31 +1,34 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {setLoading} from "../../store/slices/authSlice.ts";
+import {userService} from "../../services/userService.ts";
 
-function generateCaptcha(length = 5) {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-    let result = '';
-    for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-}
+// function generateCaptcha(length = 5) {
+//     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+//     let result = '';
+//     for (let i = 0; i < length; i++) {
+//         result += chars.charAt(Math.floor(Math.random() * chars.length));
+//     }
+//     return result;
+// }
 
 export default function RegisterPage() {
-    const [email, setEmail] = useState('');
+    // const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [displayName, setDisplayName] = useState('');
-    const [captchaInput, setCaptchaInput] = useState('');
-    const [captchaCode, setCaptchaCode] = useState(() => generateCaptcha());
-    const [agreed, setAgreed] = useState(false);
+    // const [captchaInput, setCaptchaInput] = useState('');
+    // const [captchaCode, setCaptchaCode] = useState(() => generateCaptcha());
+    // const [agreed, setAgreed] = useState(false);
 
     const [showPwd, setShowPwd] = useState(false);
     const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const navigate = useNavigate();
 
-    const handleTestRegister = (e: React.FormEvent) => {
+    const handleTestRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
 
@@ -33,21 +36,44 @@ export default function RegisterPage() {
             setError('Xác nhận mật khẩu không khớp.');
             return;
         }
-        if (captchaInput.trim() !== captchaCode) {
-            setError('Mã xác thực không chính xác. Vui lòng nhập lại.');
-            setCaptchaCode(generateCaptcha());
-            setCaptchaInput('');
+        if (!displayName.trim()) {
+            setError('Vui lòng nhập tên tài khoản.');
             return;
         }
-        if (!agreed) {
-            setError('Vui lòng đồng ý với Quy Định của toà soạn.');
-            return;
+        // if (captchaInput.trim() !== captchaCode) {
+        //     setError('Mã xác thực không chính xác. Vui lòng nhập lại.');
+        //     setCaptchaCode(generateCaptcha());
+        //     setCaptchaInput('');
+        //     return;
+        // }
+        // if (!agreed) {
+        //     setError('Vui lòng đồng ý với Quy Định của toà soạn.');
+        //     return;
+        // }
+
+        setLoading(true);
+        try {
+            const res = await userService.register(displayName.trim(), password);
+
+            if(res?.success === false) {
+                setError('Dang ky that bai');
+                return;
+            }
+
+            setSuccess('Tạo tài khoản thành công! Đang chuyển sang trang đăng nhập...');
+            setTimeout(() => {
+                navigate('/login');
+            }, 1000);
+        } catch (error) {
+            setError('Dang ky that bai');
+        } finally {
+            setLoading(false);
         }
 
-        setSuccess('Tạo tài khoản thành công! Đang chuyển sang trang đăng nhập...');
-        setTimeout(() => {
-            navigate('/login');
-        }, 1000);
+        // setSuccess('Tạo tài khoản thành công! Đang chuyển sang trang đăng nhập...');
+        // setTimeout(() => {
+        //     navigate('/login');
+        // }, 1000);
     };
 
     return (
@@ -67,21 +93,21 @@ export default function RegisterPage() {
 
                 <form onSubmit={handleTestRegister}>
 
-                    <div className="mb-3 position-relative">
-                        <label
-                            className="bg-white px-1 text-muted small position-absolute"
-                            style={{ top: '-9px', left: '12px', fontSize: '12px', zIndex: 1 }}
-                        >
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            className="form-control py-2 rounded-2"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                    </div>
+                    {/*<div className="mb-3 position-relative">*/}
+                    {/*    <label*/}
+                    {/*        className="bg-white px-1 text-muted small position-absolute"*/}
+                    {/*        style={{ top: '-9px', left: '12px', fontSize: '12px', zIndex: 1 }}*/}
+                    {/*    >*/}
+                    {/*        Email*/}
+                    {/*    </label>*/}
+                    {/*    <input*/}
+                    {/*        type="email"*/}
+                    {/*        className="form-control py-2 rounded-2"*/}
+                    {/*        value={email}*/}
+                    {/*        onChange={(e) => setEmail(e.target.value)}*/}
+                    {/*        required*/}
+                    {/*    />*/}
+                    {/*</div>*/}
 
                     <div className="mb-3 position-relative">
                         <label
@@ -151,50 +177,50 @@ export default function RegisterPage() {
                         />
                     </div>
 
-                    <div className="mb-3 border rounded-2 d-flex align-items-center justify-content-between pe-3">
-                        <input
-                            type="text"
-                            className="form-control border-0 shadow-none py-2"
-                            placeholder="Nhập mã xác thực"
-                            value={captchaInput}
-                            onChange={(e) => setCaptchaInput(e.target.value)}
-                            required
-                        />
-                        <span
-                            onClick={() => setCaptchaCode(generateCaptcha())}
-                            title="Bấm để đổi mã khác"
-                            className="fw-bold text-dark user-select-none px-2"
-                            style={{
-                                fontFamily: 'Georgia, serif',
-                                fontSize: '18px',
-                                letterSpacing: '1px',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            {captchaCode}
-                        </span>
-                    </div>
+                    {/*<div className="mb-3 border rounded-2 d-flex align-items-center justify-content-between pe-3">*/}
+                    {/*    <input*/}
+                    {/*        type="text"*/}
+                    {/*        className="form-control border-0 shadow-none py-2"*/}
+                    {/*        placeholder="Nhập mã xác thực"*/}
+                    {/*        value={captchaInput}*/}
+                    {/*        onChange={(e) => setCaptchaInput(e.target.value)}*/}
+                    {/*        required*/}
+                    {/*    />*/}
+                    {/*    <span*/}
+                    {/*        onClick={() => setCaptchaCode(generateCaptcha())}*/}
+                    {/*        title="Bấm để đổi mã khác"*/}
+                    {/*        className="fw-bold text-dark user-select-none px-2"*/}
+                    {/*        style={{*/}
+                    {/*            fontFamily: 'Georgia, serif',*/}
+                    {/*            fontSize: '18px',*/}
+                    {/*            letterSpacing: '1px',*/}
+                    {/*            cursor: 'pointer'*/}
+                    {/*        }}*/}
+                    {/*    >*/}
+                    {/*        {captchaCode}*/}
+                    {/*    </span>*/}
+                    {/*</div>*/}
 
-                    <div className="form-check mb-4" style={{ fontSize: '13px' }}>
-                        <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id="agreePolicy"
-                            checked={agreed}
-                            onChange={(e) => setAgreed(e.target.checked)}
-                        />
-                        <label className="form-check-label text-muted" htmlFor="agreePolicy">
-                            Đồng ý với{' '}
-                            <a
-                                href="#policy"
-                                onClick={(e) => e.preventDefault()}
-                                className="text-dark text-decoration-underline"
-                            >
-                                Quy Định
-                            </a>{' '}
-                            của toà soạn
-                        </label>
-                    </div>
+                    {/*<div className="form-check mb-4" style={{ fontSize: '13px' }}>*/}
+                    {/*    <input*/}
+                    {/*        className="form-check-input"*/}
+                    {/*        type="checkbox"*/}
+                    {/*        id="agreePolicy"*/}
+                    {/*        checked={agreed}*/}
+                    {/*        onChange={(e) => setAgreed(e.target.checked)}*/}
+                    {/*    />*/}
+                    {/*    <label className="form-check-label text-muted" htmlFor="agreePolicy">*/}
+                    {/*        Đồng ý với{' '}*/}
+                    {/*        <a*/}
+                    {/*            href="#policy"*/}
+                    {/*            onClick={(e) => e.preventDefault()}*/}
+                    {/*            className="text-dark text-decoration-underline"*/}
+                    {/*        >*/}
+                    {/*            Quy Định*/}
+                    {/*        </a>{' '}*/}
+                    {/*        của toà soạn*/}
+                    {/*    </label>*/}
+                    {/*</div>*/}
 
                     <button
                         type="submit"
@@ -205,7 +231,7 @@ export default function RegisterPage() {
                             letterSpacing: '0.5px'
                         }}
                     >
-                        TẠO TÀI KHOẢN
+                        {loading ? 'ĐANG TẠO TÀI KHOẢN' : 'TẠO TÀI KHOẢN'}
                     </button>
 
                     <div className="text-center mt-3" style={{ fontSize: '13px' }}>

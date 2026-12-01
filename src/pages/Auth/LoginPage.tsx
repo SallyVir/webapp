@@ -1,28 +1,60 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {userService} from "../../services/userService.ts";
+import { setUser } from "../../store/slices/authSlice.ts";
+import {useDispatch} from "react-redux";
 
 export default function LoginPage() {
     const [account, setAccount] = useState('');
     const [password, setPassword] = useState('');
     const [showPwd, setShowPwd] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
     const [msg, setMsg] = useState('');
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
-    const handleTestLogin = (e: React.FormEvent) => {
+    const handleTestLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        const mockUser = {
-            id: '98023',
-            name: account.trim() || 'Trần A',
-            avatar: null,
-            re_login_code: null,
-            session_expires_at: null
-        };
-        localStorage.setItem('user', JSON.stringify(mockUser));
-        setMsg('Đăng nhập thành công! Đang chuyển sang trang cá nhân...');
-        setTimeout(() => {
-            navigate('/account');
-            window.location.reload();
-        }, 700);
+        // const mockUser = {
+        //     id: '98023',
+        //     name: account.trim() || 'Trần A',
+        //     avatar: null,
+        //     re_login_code: null,
+        //     session_expires_at: null
+        // };
+        setError('');
+        setMsg('');
+
+        if (!account.trim()) {
+            setError('Vui lòng nhập tên tài khoản.');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await userService.login(account.trim(), password);
+
+            localStorage.setItem('user', JSON.stringify(res.user));
+            dispatch(setUser(res.user));
+
+            setMsg(res.message || 'Đăng nhập thành công! Đang chuyển sang trang cá nhân...');
+            setTimeout(() => {
+                navigate('/account');
+            }, 700);
+        } catch (error) {
+            setError('Sai tên đăng nhập hoặc mật khẩu.');
+        } finally {
+            setLoading(false);
+        }
+
+
+        // localStorage.setItem('user', JSON.stringify(mockUser));
+        // setMsg('Đăng nhập thành công! Đang chuyển sang trang cá nhân...');
+        // setTimeout(() => {
+        //     navigate('/account');
+        //     window.location.reload();
+        // }, 700);
     };
 
     return (
@@ -35,7 +67,7 @@ export default function LoginPage() {
                     <h4 className="fw-bold text-dark mb-0">Đăng nhập</h4>
                     <Link to="/" className="btn-close" aria-label="Close" />
                 </div>
-
+                {error && <div className="alert alert-danger py-2 small">{error}</div>}
                 {msg && <div className="alert alert-success py-2 small">{msg}</div>}
 
                 <form onSubmit={handleTestLogin}>
@@ -44,7 +76,7 @@ export default function LoginPage() {
                             className="bg-white px-1 text-muted small position-absolute"
                             style={{ top: '-9px', left: '12px', fontSize: '12px', zIndex: 1 }}
                         >
-                            Email hoặc tên tài khoản
+                             Tên tài khoản
                         </label>
                         <input
                             type="text"
@@ -110,7 +142,7 @@ export default function LoginPage() {
                             letterSpacing: '0.5px'
                         }}
                     >
-                        ĐĂNG NHẬP
+                        {loading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
                     </button>
 
                     <div className="text-center my-3" style={{ fontSize: '13px' }}>
@@ -120,34 +152,34 @@ export default function LoginPage() {
                         </Link>
                     </div>
 
-                    <div className="d-flex align-items-center my-3">
-                        <hr className="flex-grow-1 text-muted" />
-                        <span className="px-3 text-muted small">HOẶC</span>
-                        <hr className="flex-grow-1 text-muted" />
-                    </div>
+                    {/*<div className="d-flex align-items-center my-3">*/}
+                    {/*    <hr className="flex-grow-1 text-muted" />*/}
+                    {/*    <span className="px-3 text-muted small">HOẶC</span>*/}
+                    {/*    <hr className="flex-grow-1 text-muted" />*/}
+                    {/*</div>*/}
 
-                    <div className="d-flex flex-column gap-2">
-                        <button
-                            type="button"
-                            onClick={handleTestLogin}
-                            className="btn text-white fw-semibold py-2 rounded-2 d-flex align-items-center justify-content-center gap-2"
-                            style={{ backgroundColor: '#d33b2c', fontSize: '14px' }}
-                        >
-                            <span className="fw-bold">G+</span>
-                            <span>|</span>
-                            <span>Đăng nhập bằng Google</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleTestLogin}
-                            className="btn text-white fw-semibold py-2 rounded-2 d-flex align-items-center justify-content-center gap-2"
-                            style={{ backgroundColor: '#008fe5', fontSize: '14px' }}
-                        >
-                            <span className="fw-bold">Zalo</span>
-                            <span>|</span>
-                            <span>Đăng nhập bằng Zalo</span>
-                        </button>
-                    </div>
+                    {/*<div className="d-flex flex-column gap-2">*/}
+                    {/*    <button*/}
+                    {/*        type="button"*/}
+                    {/*        onClick={handleTestLogin}*/}
+                    {/*        className="btn text-white fw-semibold py-2 rounded-2 d-flex align-items-center justify-content-center gap-2"*/}
+                    {/*        style={{ backgroundColor: '#d33b2c', fontSize: '14px' }}*/}
+                    {/*    >*/}
+                    {/*        <span className="fw-bold">G+</span>*/}
+                    {/*        <span>|</span>*/}
+                    {/*        <span>Đăng nhập bằng Google</span>*/}
+                    {/*    </button>*/}
+                    {/*    <button*/}
+                    {/*        type="button"*/}
+                    {/*        onClick={handleTestLogin}*/}
+                    {/*        className="btn text-white fw-semibold py-2 rounded-2 d-flex align-items-center justify-content-center gap-2"*/}
+                    {/*        style={{ backgroundColor: '#008fe5', fontSize: '14px' }}*/}
+                    {/*    >*/}
+                    {/*        <span className="fw-bold">Zalo</span>*/}
+                    {/*        <span>|</span>*/}
+                    {/*        <span>Đăng nhập bằng Zalo</span>*/}
+                    {/*    </button>*/}
+                    {/*</div>*/}
                 </form>
             </div>
         </div>

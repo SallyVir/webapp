@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { User } from '../../types/user';
 import type { Comment } from '../../types/comment';
 import { userService } from '../../services/userService';
@@ -6,19 +7,11 @@ import { commentService } from '../../services/commentService';
 import AccountSidebar from './components/AccountSidebar';
 import ProfileInfoSection from './components/ProfileInfoSection';
 
-// Dữ liệu tạm để hiển thị khi chưa có dữ liệu user trong localStorage
-const DEMO_USER: User = {
-    id: '98023',
-    name: 'Trần A',
-    avatar: null,
-    re_login_code: null,
-    session_expires_at: null
-};
-
 export default function AccountPage() {
-    const [user, setUser] = useState<User>(() => {
+    const navigate = useNavigate();
+    const [user, setUser] = useState<User | null>(() => {
         const saved = localStorage.getItem('user');
-        return saved ? JSON.parse(saved) : DEMO_USER;
+        return saved ? JSON.parse(saved) : null;
     });
 
     const [activeTab, setActiveTab] = useState('profile');
@@ -28,12 +21,20 @@ export default function AccountPage() {
     const [userComments, setUserComments] = useState<Comment[]>([]);
 
     useEffect(() => {
-        if (activeTab === 'commented') {
+        if (!user) {
+            navigate('/login', { replace: true });
+        }
+    }, [user, navigate]);
+
+    useEffect(() => {
+        if (user && activeTab === 'commented') {
             commentService.getCommentsByUser(Number(user.id))
                 .then((list) => setUserComments(Array.isArray(list) ? list : []))
                 .catch(() => setUserComments([]));
         }
-    }, [activeTab, user.id]);
+    }, [activeTab, user]);
+
+    if (!user) return null;
 
     const handleChangeInfo = async (newName: string, newAvatar: string) => {
         try {
@@ -43,10 +44,15 @@ export default function AccountPage() {
         const updated: User = { ...user, name: newName, avatar: newAvatar || null };
         setUser(updated);
         localStorage.setItem('user', JSON.stringify(updated));
+        window.dispatchEvent(new Event('storage'));
     };
 
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (newPassword.length < 6) {
+            setPwdMsg('Mật khẩu mới phải có ít nhất 6 ký tự!');
+            return;
+        }
         if (newPassword !== confirmPassword) {
             setPwdMsg('Mật khẩu nhập lại không khớp!');
             return;
@@ -55,6 +61,10 @@ export default function AccountPage() {
             await userService.changePassword(Number(user.id), newPassword);
         } catch {
         }
+        const updated = { ...user, password: newPassword };
+        setUser(updated);
+        localStorage.setItem('user', JSON.stringify(updated));
+
         setNewPassword('');
         setConfirmPassword('');
         setPwdMsg('Đổi mật khẩu thành công!');
@@ -67,7 +77,7 @@ export default function AccountPage() {
         } catch {
         }
         localStorage.removeItem('user');
-        window.location.href = '/';
+        window.location.href = '/login';
     };
 
     return (

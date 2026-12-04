@@ -63,16 +63,16 @@ export default function AccountPage() {
             await userService.changePassword(Number(user.id), newPassword);
         } catch {
         }
-        const updated = { ...user, password: newPassword };
-        setUser(updated);
-        localStorage.setItem('user', JSON.stringify(updated));
 
-        setNewPassword('');
-        setConfirmPassword('');
-        setShowNewPwd(false);
-        setShowConfirmPwd(false);
-        setPwdMsg('Đổi mật khẩu thành công!');
-        setTimeout(() => setPwdMsg(''), 3000);
+        // Xóa phiên đăng nhập hiện tại và cập nhật lại trạng thái Header
+        localStorage.removeItem('user');
+        window.dispatchEvent(new Event('storage'));
+
+        // Hiển thị thông báo ngắn rồi chuyển hướng ra trang đăng nhập
+        setPwdMsg('Đổi mật khẩu thành công! Đang chuyển hướng về trang đăng nhập...');
+        setTimeout(() => {
+            navigate('/login', { replace: true });
+        }, 1500);
     };
 
     const handleLogout = async () => {

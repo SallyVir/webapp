@@ -20,16 +20,18 @@ export default function ArticleActions({ article }: { article: Article }) {
     const [saveId, setSaveId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [message, setMessage] = useState('');
 
     const userId = user ? Number(user.id) : null;
 
     const findSaveId = async (uid: number): Promise<number | null> => {
         const list = await saveArticleService.getSavedArticles(uid);
-        const found = Array.isArray(list) ? list.find((s) => Number(s.article_id) === article.id) : undefined;
+        const found = Array.isArray(list)
+            ? list.find((s) => Number(s.article_id) === article.id)
+            : undefined;
         return found ? found.id : null;
     };
 
-    // check save or not
     useEffect(() => {
         if (userId === null) return;
         let cancelled = false;
@@ -49,18 +51,22 @@ export default function ArticleActions({ article }: { article: Article }) {
             navigate('/login');
             return;
         }
+        if (saving) return;
 
         setSaving(true);
+        setMessage('');
         try {
             if (saveId !== null) {
                 await saveArticleService.removeSavedArticle(saveId);
                 setSaveId(null);
+                setMessage('Đã bỏ lưu bài viết.');
             } else {
                 await saveArticleService.saveArticle(userId, article.id, article.link);
                 setSaveId(await findSaveId(userId));
+                setMessage('Đã lưu bài viết. Xem trong Tài khoản > Tin đã lưu.');
             }
-        } catch (error) {
-            console.error(error);
+        } catch {
+            setMessage('Thao tác thất bại. Vui lòng thử lại.');
         } finally {
             setSaving(false);
         }
@@ -71,27 +77,30 @@ export default function ArticleActions({ article }: { article: Article }) {
             await navigator.clipboard.writeText(window.location.href);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
-        } catch (error) {
-            console.error(error);
+        } catch {
+            setMessage('Không sao chép được liên kết.');
         }
     };
 
     const isSaved = saveId !== null;
 
     return (
-        <div className="d-flex flex-wrap gap-2 my-3">
-            <Button
-                size="sm"
-                variant={isSaved ? 'danger' : 'outline-danger'}
-                loading={saving}
-                onClick={handleToggleSave}
-            >
-                {isSaved ? 'Đã lưu bài' : 'Lưu bài'}
-            </Button>
+        <div className="my-3">
+            <div className="d-flex flex-wrap gap-2">
+                <Button
+                    size="sm"
+                    variant={isSaved ? 'danger' : 'outline-danger'}
+                    loading={saving}
+                    onClick={handleToggleSave}
+                >
+                    {isSaved ? 'Đã lưu bài' : 'Lưu bài'}
+                </Button>
 
-            <Button size="sm" variant="outline-secondary" onClick={handleCopyLink}>
-                {copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
-            </Button>
+                <Button size="sm" variant="outline-secondary" onClick={handleCopyLink}>
+                    {copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
+                </Button>
+            </div>
+            {message && <small className="text-muted d-block mt-2">{message}</small>}
         </div>
     );
 }

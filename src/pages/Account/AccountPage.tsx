@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '../../types/user';
-import type { Comment } from '../../types/comment';
 import { userService } from '../../services/userService';
-import { commentService } from '../../services/commentService';
 import AccountSidebar from './components/AccountSidebar';
 import ProfileInfoSection from './components/ProfileInfoSection';
+import SavedArticlesSection from './components/SavedArticlesSection';
+import CommentedArticlesSection from './components/CommentedArticlesSection';
 
 export default function AccountPage() {
     const navigate = useNavigate();
@@ -20,21 +20,12 @@ export default function AccountPage() {
     const [showNewPwd, setShowNewPwd] = useState(false);
     const [showConfirmPwd, setShowConfirmPwd] = useState(false);
     const [pwdMsg, setPwdMsg] = useState('');
-    const [userComments, setUserComments] = useState<Comment[]>([]);
 
     useEffect(() => {
         if (!user) {
             navigate('/login', { replace: true });
         }
     }, [user, navigate]);
-
-    useEffect(() => {
-        if (user && activeTab === 'commented') {
-            commentService.getCommentsByUser(Number(user.id))
-                .then((list) => setUserComments(Array.isArray(list) ? list : []))
-                .catch(() => setUserComments([]));
-        }
-    }, [activeTab, user]);
 
     if (!user) return null;
 
@@ -108,42 +99,14 @@ export default function AccountPage() {
                             />
                         )}
 
+                        {activeTab === 'saved' && <SavedArticlesSection userId={Number(user.id)} />}
+
+                        {activeTab === 'commented' && <CommentedArticlesSection userId={Number(user.id)} />}
+
                         {activeTab === 'recent' && (
                             <>
                                 <h4 className="text-uppercase fw-normal text-dark mb-4">ĐỌC GẦN ĐÂY</h4>
                                 <p className="text-muted">Chưa có bài viết nào.</p>
-                            </>
-                        )}
-
-                        {activeTab === 'commented' && (
-                            <>
-                                <h4 className="text-uppercase fw-normal text-dark mb-4">TIN ĐÃ BÌNH LUẬN</h4>
-                                {userComments.length === 0 ? (
-                                    <p className="text-muted">Chưa có bình luận nào.</p>
-                                ) : (
-                                    <div className="d-flex flex-column gap-3">
-                                        {userComments.map((c) => (
-                                            <div key={c.id} className="border-bottom pb-3">
-                                                <p className="mb-1 text-dark">{c.content}</p>
-                                                <div className="d-flex justify-content-between align-items-center">
-                                                    <small className="text-muted">
-                                                        {c.comment_time ? new Date(c.comment_time).toLocaleString('vi-VN') : ''}
-                                                    </small>
-                                                    {c.article_link && (
-                                                        <a
-                                                            href={c.article_link}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="text-danger text-decoration-none small fw-semibold"
-                                                        >
-                                                            Xem bài viết →
-                                                        </a>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
                             </>
                         )}
 

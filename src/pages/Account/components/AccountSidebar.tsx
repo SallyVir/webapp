@@ -19,8 +19,9 @@ export default function AccountSidebar({
 
     const menus = [
         { key: 'profile', label: 'Thông tin tài khoản' },
-        { key: 'recent', label: 'Đọc gần đây' },
+        { key: 'saved', label: 'Tin đã lưu' },
         { key: 'commented', label: 'Tin đã bình luận' },
+        { key: 'recent', label: 'Đọc gần đây' },
         { key: 'password', label: 'Đổi mật khẩu' }
     ];
 

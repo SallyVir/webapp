@@ -23,7 +23,7 @@ export const userService = {
     },
 
     async changePassword(user_id: number, password: string) {
-        const response = await axiosClient.post('/api/change-password', { user_id, password });
+        const response = await axiosClient.post('/api/change-password', { id: user_id, password });
         return response.data;
     },
 

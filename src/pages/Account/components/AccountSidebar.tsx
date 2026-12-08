@@ -21,7 +21,7 @@ export default function AccountSidebar({
         { key: 'profile', label: 'Thông tin tài khoản' },
         { key: 'saved', label: 'Tin đã lưu' },
         { key: 'commented', label: 'Tin đã bình luận' },
-        { key: 'recent', label: 'Đọc gần đây' },
+        // { key: 'recent', label: 'Đọc gần đây' },
         { key: 'password', label: 'Đổi mật khẩu' }
     ];
 

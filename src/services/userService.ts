@@ -18,7 +18,7 @@ export const userService = {
     },
 
     async changeInfo(user_id: number, name: string, avatar: string) {
-        const response = await axiosClient.post('/api/change-info', { user_id, name, avatar });
+        const response = await axiosClient.post('/api/change-info', { id: user_id, name, avatar });
         return response.data;
     },
 

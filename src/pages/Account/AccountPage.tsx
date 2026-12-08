@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { User } from '../../types/user';
 import { userService } from '../../services/userService';
 import AccountSidebar from './components/AccountSidebar';
 import ProfileInfoSection from './components/ProfileInfoSection';
 import SavedArticlesSection from './components/SavedArticlesSection';
 import CommentedArticlesSection from './components/CommentedArticlesSection';
+import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
+import {logout, setUser} from "../../store/slices/authSlice.ts";
 
 export default function AccountPage() {
     const navigate = useNavigate();
-    const [user, setUser] = useState<User | null>(() => {
-        const saved = localStorage.getItem('user');
-        return saved ? JSON.parse(saved) : null;
-    });
-
+    const dispatch = useAppDispatch();
+    // const [user, setUser] = useState<User | null>(() => {
+    //     const saved = localStorage.getItem('user');
+    //     return saved ? JSON.parse(saved) : null;
+    // });
+    const user = useAppSelector((state) => state.auth.user);
     const [activeTab, setActiveTab] = useState('profile');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -21,24 +23,31 @@ export default function AccountPage() {
     const [showConfirmPwd, setShowConfirmPwd] = useState(false);
     const [pwdMsg, setPwdMsg] = useState('');
 
-    useEffect(() => {
-        if (!user) {
-            navigate('/login', { replace: true });
-        }
-    }, [user, navigate]);
-
+    // useEffect(() => {
+    //     if (!user) {
+    //         navigate('/login', { replace: true });
+    //     }
+    // }, [user, navigate]);
+    //
     if (!user) return null;
 
     const handleChangeInfo = async (newName: string, newAvatar: string) => {
-        try {
-            await userService.changeInfo(Number(user.id), newName, newAvatar);
-        } catch {
-        }
-        const updated: User = { ...user, name: newName, avatar: newAvatar || null };
-        setUser(updated);
+        const updated = { ...JSON.parse(localStorage.getItem('user') || '{}'), id: user.id, name: newName, avatar: newAvatar || null };
         localStorage.setItem('user', JSON.stringify(updated));
-        window.dispatchEvent(new Event('storage'));
+        try {
+            await userService.changeInfo(Number(user.id), newName, newAvatar || '');
+        } catch {}
+        dispatch(setUser({ ...user, name: newName, avatar: newAvatar || null }));
     };
+
+        // try {
+        //     await userService.changeInfo(Number(user.id), newName, newAvatar);
+        // } catch {
+        // }
+        // const updated: User = { ...user, name: newName, avatar: newAvatar || null };
+        // dispatch(setUser(updated))
+        // localStorage.setItem('user', JSON.stringify(updated));
+        // window.dispatchEvent(new Event('storage'));
 
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -58,6 +67,7 @@ export default function AccountPage() {
         // Xóa phiên đăng nhập hiện tại và cập nhật lại trạng thái Header
         localStorage.removeItem('user');
         window.dispatchEvent(new Event('storage'));
+        dispatch(logout());
 
         // Hiển thị thông báo ngắn rồi chuyển hướng ra trang đăng nhập
         setPwdMsg('Đổi mật khẩu thành công! Đang chuyển hướng về trang đăng nhập...');
@@ -72,6 +82,7 @@ export default function AccountPage() {
         } catch {
         }
         localStorage.removeItem('user');
+        dispatch(logout());
         window.location.href = '/login';
     };
 

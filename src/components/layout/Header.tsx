@@ -15,8 +15,7 @@ export default function Header() {
     const currentChannel = useAppSelector((state: any) => state.channel.currentChannel);
     const parentCategories = categories.filter((cat: any) => !cat.parent_id);
 
-    const savedUser = localStorage.getItem('user');
-    const currentUser = savedUser ? JSON.parse(savedUser) : null;
+    const currentUser = useAppSelector((state) => state.auth.user);
 
     const handleSetCurrent = async (e: React.MouseEvent, cat: any) => {
         e.preventDefault();

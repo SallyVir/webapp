@@ -1,7 +1,7 @@
 import Header from "../components/layout/Header.tsx";
 import {Outlet} from "react-router-dom";
 import Footer from "../components/layout/Footer.tsx";
-import {useEffect, useRef} from "react";
+import {useEffect} from "react";
 import {categoryService} from "../services/categoryService.ts";
 import {channelService} from "../services/channelService.ts";
 import {setCategories, setCurrentCategory} from "../store/slices/categorySlice.ts";
